@@ -61,7 +61,7 @@ var key = api.send("app.query", fields)
 
 由普通应用响应 `app.command` 和 `app.query`。使用当前会话和目录版本，Viewer API 自动管理 `metadata_revision`、帧确认与请求序号。实时调用附 `wait_for_frame=true` 以允许一条等待帧确认的请求，回执仍以 `request_id` 严格匹配。启动、结束、出舱、复核和确认均在暂停时执行。该包不拥有独立星图、场景选择或时钟。
 
-`combat.start` 示例使用已经存在的两艘飞船。选舰只传稳定 ID，后端通过本局普通版名册验证代际和物理属性。将 `all` 改成 true 即在全场分队，`assist` 开启我方自动齐射。两方默认值和最多 64 个单舰覆盖都接受与 `combat.configure` 相同的定义。一个请求的 JSON 长度仍受协议 256 KiB 限制。
+`combat.start` 示例使用已经存在的两艘飞船。选舰只传稳定 ID，后端通过本局普通版名册验证代际和物理属性。将 `all` 改成 true 即在全场分队，`assist` 开启我方自动齐射。两方默认值和最多 64 个单舰覆盖都接受与 `combat.configure` 相同的定义。单条请求的 JSON 长度受本次会话的请求字节预算约束，默认 256 KiB。
 
 ```json
 {

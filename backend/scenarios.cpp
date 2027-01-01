@@ -70,7 +70,7 @@ std::unique_ptr<Battle> Battle::attach(Host& host,const Environment& env,const C
     auto red=catalog.customize(args.at("red"));
     check(!blue.missile && !red.missile && !blue.drone && !red.drone,"请选择主舰配置");
     const auto& assignments=args.at("teams");
-    check(assignments.kind=='o' && assignments.object.size()<=4096);
+    check(assignments.kind=='o');
     const auto& friendly=args.at("lead").string();
     const auto& enemy=args.at("target").string();
     check(friendly!=enemy && has(bindings,friendly) && has(bindings,enemy),"请选择两艘不同的飞船");

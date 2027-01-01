@@ -20,7 +20,7 @@ double remaining_dv(double mass,double dry,double isp) {
 
 std::vector<string> Battle::recipients(const Json& args) const {
     const auto& group=args.at("ships");
-    check(group.kind=='a' && !group.array.empty() && group.array.size()<=4096,"请选择己方参战舰船");
+    check(group.kind=='a' && !group.array.empty(),"请选择己方参战舰船");
     std::vector<string> ids;
     std::set<string> unique;
     for (const auto& row:group.array) {

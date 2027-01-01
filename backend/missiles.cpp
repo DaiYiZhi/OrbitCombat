@@ -441,7 +441,6 @@ string Battle::deploy_drones(Host& host,const Json& args) {
         cargo->count-=count;
     }
     auto& candidate=host; // OrbitGame supplied an unpublished fork.
-    check(current.ids.size()+additions.size()<=4096,"名册容量不足");
     candidate.spawn_many(additions);
     for (const auto& body:additions) {
         const auto& f=next.at(body.id).fit;

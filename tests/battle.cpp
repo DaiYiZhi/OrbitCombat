@@ -1018,6 +1018,29 @@ const string order=R"({"sortie":1,"ships":["SC-01"],"kind":"missiles","craft":"r
 const string fly=R"({"sortie":1,"ships":["SC-03"],"craft":"sparrow","count":2,"target":"SC-02","mission":"screen"})";
 const string fleet=R"({"body_id":"SC-01","generation":1,"mode":"fleet","effective_s":2,"horizon_s":304})";
 
+void large_roster(const std::filesystem::path& root) {
+    Play p(root);
+    p.run("load",R"({"level":"stress-cislunar"})");
+    const auto before=p.host.state();
+    std::vector<string> ships;
+    for (const auto& id:before.ids)
+        if (!p.host.fixed_mass(id) && id!="SC-02") ships.push_back(id);
+    expect(ships.size()==4999,"missing large roster");
+    auto setup=start();
+    string teams;
+    for (const auto& id:ships) teams+=(teams.empty()?"":",")+quote(id)+":true";
+    setup.insert(setup.find("{}")+1,teams);
+    expect(p.run("combat.start",setup).at("participants").numeric()==5000,"team assignment truncated");
+    const auto cmd=R"({"sortie":1,"kind":"guns","mode":"hold","ships":)"+list(ships,quote)+"}";
+    p.run("combat.order",cmd);
+    p.reject("combat.order",R"({"sortie":1,"kind":"guns","mode":"hold","ships":["SC-01","SC-01"]})");
+    p.run("combat.deploy",fly);
+    const auto after=p.host.state();
+    expect(after.ids.size()==before.ids.size()+2 && std::equal(before.ids.begin(),before.ids.end(),after.ids.begin()) &&
+           std::equal(before.rows.begin(),before.rows.end(),after.rows.begin()),"large drone append changed prior rows");
+    expect(p.status().at("rows").array.size()==5002,"large combat status truncated");
+}
+
 void flight(const std::filesystem::path& root) {
     Play p(root);
     expect(p.app->permits("app.query","","combat.order","")==false,"unsafe query");
@@ -1201,6 +1224,7 @@ int main(int argc,char** argv) {
         samples();
         Session session(argv[1]);
         flight(argv[1]);
+        large_roster(argv[1]);
         salvos(session);
         overlap();
         tilted_masks();
